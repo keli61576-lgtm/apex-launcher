@@ -205,7 +205,7 @@ pub(super) struct Front {
     refs: Vec<usize>,
     /// Small two-way cache of objects already pinned by this recording.
     /// Collisions only cause an extra AddRef; they never skip a required one.
-    recent_refs: [usize; 64],
+    recent_refs: [usize; 32],
     closed: bool,
     submitted: bool,
     /// Blocks [`allocate_upload`] handed out while nothing was recorded (the
@@ -229,7 +229,7 @@ impl Front {
             return;
         }
         let addr = ptr as usize;
-        let slot = ((addr.wrapping_mul(0x9e37_79b9_7f4a_7c15) >> (usize::BITS - 5)) as usize) * 2;
+        let slot = ((addr.wrapping_mul(0x9e37_79b9_7f4a_7c15) >> (usize::BITS - 4)) as usize) * 2;
         if self.recent_refs[slot] == addr || self.recent_refs[slot + 1] == addr {
             return;
         }
